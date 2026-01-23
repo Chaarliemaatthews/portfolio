@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Charles Matthews - Terminal Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            font-family: 'Fira Code', monospace;
+            color: #00ff41;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .crt-container {
+            width: 95%;
+            max-width: 1200px;
+            height: 90vh;
+            background: #0d1117;
+            border: 3px solid #00ff41;
+            border-radius: 8px;
+            box-shadow: 0 0 40px rgba(0, 255, 65, 0.4), inset 0 0 100px rgba(0, 255, 65, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .crt-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15),
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .terminal {
+            height: 100%;
+            padding: 20px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .terminal::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .terminal::-webkit-scrollbar-track {
+            background: #0d1117;
+        }
+
+        .terminal::-webkit-scrollbar-thumb {
+            background: #00ff41;
+            border-radius: 4px;
+        }
+
+        .ascii-art {
+            color: #00ff41;
+            line-height: 1.5;
+            margin-bottom: 30px;
+            font-size: 20px;
+            letter-spacing: 2px;
+            text-align: center;
+            white-space: pre;
+            font-family: monospace;
+        }
+
+        .boot-line {
+            margin: 5px 0;
+            opacity: 0;
+            animation: fadeIn 0.3s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .prompt {
+            color: #00ff41;
+            margin-top: 15px;
+            line-height: 1;
+        }
+
+        .prompt-user {
+            color: #4a9eff;
+        }
+
+        .output {
+            margin: 10px 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .menu-item {
+            cursor: pointer;
+            display: inline-block;
+            transition: all 0.2s;
+        }
+
+        .menu-item:hover {
+            color: #4a9eff;
+            text-shadow: 0 0 5px #4a9eff;
+        }
+
+        .input-line {
+            display: flex;
+            align-items: baseline;
+            margin-top: 10px;
+        }
+
+        #command-input {
+            background: transparent;
+            border: none;
+            color: #00ff41;
+            font-family: 'Fira Code', monospace;
+            font-size: 16px;
+            outline: none;
+            flex: 1;
+            caret-color: #00ff41;
+            line-height: 1;
+            padding: 0;
+            margin: 0;
+            vertical-align: baseline;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 18px;
+            background: #00ff41;
+            animation: blink 1s infinite;
+            margin-left: 2px;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .error {
+            color: #ff4444;
+        }
+
+        .success {
+            color: #4a9eff;
+        }
+
+        .warning {
+            color: #ffaa00;
+        }
+
+        @media (max-width: 768px) {
+            .ascii-art {
+                display: none;
+            }
+            
+            .terminal {
+                padding: 15px;
+                font-size: 14px;
+            }
+
+            .crt-container {
+                width: 98%;
+                height: 95vh;
+            }
+
+            #command-input {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="crt-container">
+        <div class="terminal" id="terminal">
+            <div class="ascii-art" id="ascii-header">
+  ██████╗██╗  ██╗ █████╗ ██████╗ ██╗     ███████╗███████╗
+ ██╔════╝██║  ██║██╔══██╗██╔══██╗██║     ██╔════╝██╔════╝
+ ██║     ███████║███████║██████╔╝██║     █████╗  ███████╗
+ ██║     ██╔══██║██╔══██║██╔══██╗██║     ██╔══╝  ╚════██║
+ ╚██████╗██║  ██║██║  ██║██║  ██║███████╗███████╗███████║
+  ╚═════╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚══════╝╚══════╝
+
+ ███╗   ███╗ █████╗ ████████╗████████╗██╗  ██╗███████╗██╗    ██╗███████╗
+ ████╗ ████║██╔══██╗╚══██╔══╝╚══██╔══╝██║  ██║██╔════╝██║    ██║██╔════╝
+ ██╔████╔██║███████║   ██║      ██║   ███████║█████╗  ██║ █╗ ██║███████╗
+ ██║╚██╔╝██║██╔══██║   ██║      ██║   ██╔══██║██╔══╝  ██║███╗██║╚════██║
+ ██║ ╚═╝ ██║██║  ██║   ██║      ██║   ██║  ██║███████╗╚███╔███╔╝███████║
+ ╚═╝     ╚═╝╚═╝  ╚═╝   ╚═╝      ╚═╝   ╚═╝  ╚═╝╚══════╝ ╚══╝╚══╝ ╚══════╝
+            </div>
+            <div id="output"></div>
+            <div class="input-line">
+                <span class="prompt"><span class="prompt-user">charles@portfolio</span>:~$ </span>
+                <input type="text" id="command-input" autocomplete="off" autofocus>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const directories = {
+            about: `Hello! I'm Charles Matthews.
+
+I'm a Cyber Security Graduate with a 2:1 honors degree from the University 
+of Kingston London. My journey has been driven by a passion for cybersecurity, 
+computer forensics, and continuous learning.
+
+I specialize in network security, insider risk management, and digital forensics.
+During my time at Kingston University, I gained hands-on experience with 
+industry-standard tools including Splunk, Nessus, Kali Linux, Autopsy, FTK 
+(Forensic Toolkit), and mobile forensics in the context of Security Operations.
+
+I'm meticulous, creative, and a critical thinker who thrives in collaborative 
+team environments. Currently working as an Assistive Technology Technician at 
+Careline, where I provide compassionate technical support to vulnerable people 
+while managing assistive technology devices.
+
+I'm eager to explore new opportunities where I can apply my cybersecurity 
+knowledge and continue developing my skills as a valued team member.`,
+
+            resume: `CHARLES MATTHEWS
+================
+Cyber Security Graduate
+
+PROFESSIONAL SUMMARY
+--------------------
+Graduate with a 2:1 honors degree from the University of Kingston London, 
+looking to secure a new role to further develop my current skills and knowledge. 
+During my time at Kingston University, I gained a strong foundation in Microsoft, 
+Google Suite, Co-pilot, Database management systems, professional etiquette, 
+time management, problem solving and delivering to strict deadlines. 
+
+Additionally, I learned about network concepts and principles and worked with 
+industry-standard software such as Splunk, Nessus, Kali Linux, Autopsy, network 
+security techniques, security policies, live network, mobile forensics (in context 
+of SOC) and FTK (Forensic Toolkit).
+
+KEY SKILLS
+----------
+- Microsoft Suite & Google Suite
+- Insider Risk Management
+- Network Security
+- Risk Analysis & Data Analysis
+- Problem Solving & Critical Thinking
+- Team Collaboration
+- Meticulous & Hyper Focused
+- Creative Approach
+
+PROFESSIONAL EXPERIENCE
+-----------------------
+
+Assistive Technology Technician | Careline
+06/2025 – Present
+- Assisted with equipment management, including the programming, fabrication, 
+  and repair of assistive technology devices
+- Provided compassionate technical support to vulnerable people and their 
+  families, ensuring their independence and safety
+- Maintained accurate records and managed inventory for a wide range of 
+  telecare and assistive devices
+- Demonstrated reliability and professionalism by carrying out on-site 
+  installations and repairs
+
+Subcontractor | HCL/UBS
+08/2022 – 09/2023
+- Gained knowledge of the ITIL framework
+- Developed skills on the Azure platform and worked towards the AZ-900 
+  certification
+- Learned procedures and regulations within the financial industry, including 
+  KYC (Know Your Customer) and anti-money laundering
+- Initially joined the Data Protection team and later transitioned to a 
+  Technical Business Analyst role
+- Learned how the business utilized GitLab to ensure product quality met 
+  testing standards
+
+Crew Member & Crew Trainer | McDonald's
+08/2018 – 10/2022
+- Trained and developed proficiency across multiple operational areas including 
+  front counter service, kitchen operations, and customer-facing roles
+- Progressed to Crew Trainer position, mentoring and training new team members 
+  on company procedures and best practices
+- Managed stock inventory and deliveries, independently organizing freezer, 
+  chiller, and stockroom areas
+- Demonstrated reliability by being entrusted to handle store deliveries and 
+  stock management independently
+- Provided exceptional customer service in a fast-paced environment while 
+  maintaining food safety and quality standards
+- Developed strong time management and multitasking skills across various 
+  station rotations`,
+
+            certifications: [
+                { title: "Google Cyber Security Professional Certificate", date: "2024", link: "https://coursera.org/share/84f783bb168735f8b9cd497fe56007d5", provider: "Coursera" }
+            ],
+
+            education: [
+                { title: "Cyber Security and Computer Forensics", status: "Completed", provider: "University of Kingston (2019-2022)", grade: "2:1 Honors Degree" },
+                { title: "ICT Level 3 Diploma", status: "Completed", provider: "North Hertfordshire College (2015-2017)" },
+                { title: "ICT Level 2 Diploma", status: "Completed", provider: "North Hertfordshire College (2015-2017)" }
+            ],
+
+            contact: `CONTACT INFORMATION
+===================
+
+Email: Chaarliemaatthews@gmail.com
+Phone: 07784777503
+Location: Hertfordshire, UK
+
+TryHackMe: https://tryhackme.com/p/chaarlie
+
+References: Available on Request
+
+Feel free to reach out for opportunities, collaborations, or to discuss 
+cybersecurity and technology!`
+        };
+
+        const output = document.getElementById('output');
+        const input = document.getElementById('command-input');
+        const terminal = document.getElementById('terminal');
+        
+        let commandHistory = [];
+        let historyIndex = -1;
+        let isTyping = false;
+
+        const commands = {
+            '1': 'about',
+            '2': 'resume',
+            '3': 'certifications',
+            '4': 'education',
+            '5': 'contact',
+            '6': 'clear',
+            'about': 'about',
+            'cv': 'resume',
+            'resume': 'resume',
+            'certs': 'certifications',
+            'certifications': 'certifications',
+            'cert': 'certifications',
+            'training': 'education',
+            'trainings': 'education',
+            'education': 'education',
+            'contact': 'contact',
+            'clear': 'clear',
+            'help': 'help',
+            'menu': 'help'
+        };
+
+        async function typeWriter(text, element, speed = 10) {
+            isTyping = true;
+            for (let i = 0; i < text.length; i++) {
+                element.textContent += text.charAt(i);
+                terminal.scrollTop = terminal.scrollHeight;
+                await new Promise(resolve => setTimeout(resolve, speed));
+            }
+            isTyping = false;
+        }
+
+        async function bootSequence() {
+            const bootMessages = [
+                "Initializing system...",
+                "Loading kernel modules... [OK]",
+                "Mounting /home/charles... [OK]",
+                "Starting network services... [OK]",
+                "Initializing portfolio interface... [OK]",
+                "System ready.",
+                ""
+            ];
+
+            for (let i = 0; i < bootMessages.length; i++) {
+                const line = document.createElement('div');
+                line.className = 'boot-line';
+                line.style.animationDelay = `${i * 0.2}s`;
+                line.textContent = bootMessages[i];
+                output.appendChild(line);
+                await new Promise(resolve => setTimeout(resolve, 200));
+            }
+
+            await new Promise(resolve => setTimeout(resolve, 500));
+            showMenu();
+        }
+
+        function showMenu() {
+            const menuText = `Welcome to Charles Matthews' Portfolio Terminal
+
+Type a number or command to navigate:
+
+<span class="menu-item" data-cmd="1">[1]</span> Who is Charles? (about)
+<span class="menu-item" data-cmd="2">[2]</span> CV / Resume (resume)
+<span class="menu-item" data-cmd="3">[3]</span> Certifications (certs)
+<span class="menu-item" data-cmd="4">[4]</span> Current Trainings (education)
+<span class="menu-item" data-cmd="5">[5]</span> Contact (contact)
+<span class="menu-item" data-cmd="6">[6]</span> Clear Terminal (clear)
+
+Type 'help' to see this menu again.
+`;
+            const menuDiv = document.createElement('div');
+            menuDiv.className = 'output';
+            menuDiv.innerHTML = menuText;
+            output.appendChild(menuDiv);
+            
+            menuDiv.querySelectorAll('.menu-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const cmd = item.getAttribute('data-cmd');
+                    input.value = cmd;
+                    processCommand(cmd);
+                });
+            });
+
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        async function processCommand(cmd) {
+            const trimmedCmd = cmd.trim().toLowerCase();
+            
+            if (!trimmedCmd) return;
+
+            commandHistory.unshift(trimmedCmd);
+            historyIndex = -1;
+
+            const commandLine = document.createElement('div');
+            commandLine.className = 'output';
+            commandLine.innerHTML = `<span class="prompt-user">charles@portfolio</span>:~$ ${cmd}`;
+            output.appendChild(commandLine);
+
+            input.value = '';
+
+            const mappedCmd = commands[trimmedCmd];
+
+            if (!mappedCmd) {
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'output error';
+                errorDiv.textContent = `Command not found: ${cmd}. Type 'help' for available commands.`;
+                output.appendChild(errorDiv);
+                terminal.scrollTop = terminal.scrollHeight;
+                return;
+            }
+
+            if (mappedCmd === 'clear') {
+                output.innerHTML = '';
+                showMenu();
+                return;
+            }
+
+            if (mappedCmd === 'help') {
+                showMenu();
+                return;
+            }
+
+            const resultDiv = document.createElement('div');
+            resultDiv.className = 'output success';
+            output.appendChild(resultDiv);
+
+            let content = '';
+
+            if (mappedCmd === 'certifications') {
+                content = 'CERTIFICATIONS\n==============\n\n';
+                directories.certifications.forEach(cert => {
+                    const provider = cert.provider ? ` | ${cert.provider}` : '';
+                    const link = cert.link ? `\n  Verify: ${cert.link}` : '';
+                    content += `• ${cert.title} (${cert.date})${provider}${link}\n\n`;
+                });
+            } else if (mappedCmd === 'education') {
+                content = 'EDUCATION & QUALIFICATIONS\n==========================\n\n';
+                directories.education.forEach(edu => {
+                    const grade = edu.grade ? `\n  Grade: ${edu.grade}` : '';
+                    content += `• ${edu.title}\n  Status: ${edu.status}\n  ${edu.provider}${grade}\n\n`;
+                });
+            } else {
+                content = directories[mappedCmd];
+            }
+
+            await typeWriter(content, resultDiv, 5);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        input.addEventListener('keydown', (e) => {
+            if (isTyping && e.key !== 'ArrowUp' && e.key !== 'ArrowDown') {
+                e.preventDefault();
+                return;
+            }
+
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                processCommand(input.value);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (historyIndex < commandHistory.length - 1) {
+                    historyIndex++;
+                    input.value = commandHistory[historyIndex];
+                }
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (historyIndex > 0) {
+                    historyIndex--;
+                    input.value = commandHistory[historyIndex];
+                } else {
+                    historyIndex = -1;
+                    input.value = '';
+                }
+            } else if (e.key === 'Tab') {
+                e.preventDefault();
+                const val = input.value.toLowerCase();
+                const matches = Object.keys(commands).filter(cmd => 
+                    cmd.startsWith(val) && cmd !== val
+                );
+                if (matches.length === 1) {
+                    input.value = matches[0];
+                }
+            }
+        });
+
+        terminal.addEventListener('click', () => {
+            input.focus();
+        });
+
+        window.addEventListener('load', () => {
+            bootSequence();
+        });
+    </script>
+</body>
+</html>
